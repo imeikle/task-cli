@@ -112,10 +112,12 @@ func main() {
 		}
 		markTask(taskID, "done", tasks)
 	case "list":
+		if len(cliArgs) > 3 {
+			log.Fatalf("Syntax: %s list [todo|in-progress|done]", cliArgs[0])
+		}
 		if len(cliArgs) < 3 {
 			listAll(tasks)
-		} else if len(cliArgs) > 3 {
-			log.Fatalf("Syntax: %s list [todo|in-progress|done]", cliArgs[0])
+		} else {
 			filter := cliArgs[2]
 			listTasks(filter, tasks)
 		}
@@ -237,4 +239,3 @@ func findByID(id int, taskls []Task) (int, error) {
 
 	return -1, fmt.Errorf("ID: %d not found", id)
 }
-
