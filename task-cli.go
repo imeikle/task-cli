@@ -7,9 +7,12 @@ import (
 	"io/fs"
 	"log"
 	"os"
+	"slices"
 	"strconv"
 	"time"
 )
+
+var ErrWrongFilter = errors.New("invalid status as filter")
 
 type Task struct {
 	ID          int
@@ -141,7 +144,10 @@ func main() {
 			listAll(tasks)
 		} else {
 			filter := cliArgs[2]
-			listTasks(filter, tasks)
+			err := listTasks(filter, tasks)
+			if err != nil {
+				log.Fatal(err)
+			}
 		}
 	}
 }
@@ -159,12 +165,17 @@ func listAll(tasks []Task) {
 	}
 }
 
-func listTasks(filter string, tasks []Task) {
-	for _, t := range tasks {
-		if t.Status == filter {
-			printTask(&t)
+func listTasks(filter string, tasks []Task) error {
+	validFilters := []string{"todo", "in-progress", "done"}
+	if slices.Contains(validFilters, filter) {
+		for _, t := range tasks {
+			if t.Status == filter {
+				printTask(&t)
+			}
 		}
+		return nil
 	}
+	return ErrWrongFilter
 }
 
 func (t *Task) mark(newStatus string) {
