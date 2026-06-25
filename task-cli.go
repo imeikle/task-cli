@@ -74,6 +74,10 @@ func main() {
 		}
 		taskID, err := strconv.Atoi(cliArgs[2])
 		if err != nil {
+			e, ok := err.(*strconv.NumError)
+			if ok {
+				log.Fatalf("task-id expects integer value, got \"%s\"", e.Num)
+			}
 			log.Fatal(err)
 		}
 		newDesc := cliArgs[3]
@@ -87,6 +91,10 @@ func main() {
 		}
 		taskID, err := strconv.Atoi(cliArgs[2])
 		if err != nil {
+			e, ok := err.(*strconv.NumError)
+			if ok {
+				log.Fatalf("task-id expects integer value, got \"%s\"", e.Num)
+			}
 			log.Fatal(err)
 		}
 		tasks, err = deleteTask(taskID, tasks)
@@ -99,18 +107,32 @@ func main() {
 		}
 		taskID, err := strconv.Atoi(cliArgs[2])
 		if err != nil {
+			e, ok := err.(*strconv.NumError)
+			if ok {
+				log.Fatalf("task-id expects integer value, got \"%s\"", e.Num)
+			}
 			log.Fatal(err)
 		}
-		markTask(taskID, "in-progress", tasks)
+		err = markTask(taskID, "in-progress", tasks)
+		if err != nil {
+			log.Fatal(err)
+		}
 	case "mark-done":
 		if len(cliArgs) > 3 {
 			log.Fatalf("Syntax: %s mark-done <task-id>", cliArgs[0])
 		}
 		taskID, err := strconv.Atoi(cliArgs[2])
 		if err != nil {
+			e, ok := err.(*strconv.NumError)
+			if ok {
+				log.Fatalf("task-id expects integer value, got \"%s\"", e.Num)
+			}
 			log.Fatal(err)
 		}
-		markTask(taskID, "done", tasks)
+		err = markTask(taskID, "done", tasks)
+		if err != nil {
+			log.Fatal(err)
+		}
 	case "list":
 		if len(cliArgs) > 3 {
 			log.Fatalf("Syntax: %s list [todo|in-progress|done]", cliArgs[0])
